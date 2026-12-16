@@ -1,22 +1,6 @@
-/* =========================================================
-   ESTERASUL — RADRIAN ARCHIVE
-   site.js — theme toggle + image lightbox + TOC box-open/scroll
-   Shared by every page. Include with:
-     <script src="site.js"></script>
-   (toc-open.js is no longer a separate file — its logic now
-   lives in the third IIFE below, so there's one less script
-   tag/path that can go stale or 404.)
-   ========================================================= */
 
 (function () {
   "use strict";
-
-  /* ---------------------------------------------------------
-     THEME TOGGLE (light / dark)
-     Reads/writes localStorage so the choice persists across
-     pages and future visits. The actual colors live in
-     style.css under :root and html[data-theme="light"].
-     --------------------------------------------------------- */
 
   var root = document.documentElement;
   var toggleBtn = document.getElementById("themeToggle");
@@ -35,7 +19,7 @@
   try {
     saved = localStorage.getItem("theme");
   } catch (e) {
-    /* localStorage unavailable (e.g. privacy mode) — default to dark */
+
   }
   applyTheme(saved === "light" ? "light" : "dark");
 
@@ -46,18 +30,12 @@
       try {
         localStorage.setItem("theme", next);
       } catch (e) {
-        /* ignore — theme just won't persist this session */
+  
       }
     });
   }
 
-  /* ---------------------------------------------------------
-     IMAGE LIGHTBOX
-     Click any illustrated box-image / expand-image / gallery
-     photo / map region image to view it enlarged, filling the
-     screen. Click the backdrop, the close button, or press Esc
-     to dismiss.
-     --------------------------------------------------------- */
+  //IMAGE LIGHTBOX//
 
   var overlay = document.createElement("div");
   overlay.className = "lightbox-overlay";
@@ -97,9 +75,6 @@
     return match ? match[1] : null;
   }
 
-  // Thumbnail images inside an info-box's <summary> — only open the
-  // lightbox once that box is expanded; while collapsed, a click should
-  // still just open the box as normal.
   document.querySelectorAll(".box-image").forEach(function (el) {
     var url = backgroundUrlOf(el);
     if (!url) return;
@@ -112,7 +87,7 @@
     });
   });
 
-  // Larger images shown inside an expanded info-box.
+
   document.querySelectorAll(".expand-image").forEach(function (el) {
     var url = backgroundUrlOf(el);
     if (!url) return;
@@ -121,7 +96,7 @@
     });
   });
 
-  // Homepage showcase image.
+
   document.querySelectorAll(".showcase-image").forEach(function (el) {
     var url = backgroundUrlOf(el);
     if (!url) return;
@@ -130,7 +105,7 @@
     });
   });
 
-  // Gallery page photos.
+
   document.querySelectorAll(".gallery-item img").forEach(function (img) {
     img.style.cursor = "zoom-in";
     img.addEventListener("click", function () {
@@ -138,9 +113,7 @@
     });
   });
 
-  // World map info panel — its background image is swapped dynamically
-  // by that page's own script, so look up the current url at click time
-  // rather than once on load.
+//map
   var mapInfoImage = document.getElementById("mapInfoImage");
   if (mapInfoImage) {
     mapInfoImage.addEventListener("click", function () {
@@ -153,31 +126,7 @@
 (function () {
   "use strict";
 
-  /* ---------------------------------------------------------
-     TOC / SIDEBAR BOX OPEN + SCROLL
-     Makes sidebar / TOC links (anything linking to "#some-id")
-     open the matching <details class="info-box"> BEFORE
-     scrolling to it, then jumps to it in a single instant move
-     (no smooth-scroll animation, no repeated re-correction),
-     positioning the box's top — image and title — right under
-     the sticky header.
-
-     Uses the browser's own scrollIntoView() to do the actual
-     positioning (it respects .info-box's scroll-margin-top in
-     style.css), instead of computing the scroll distance by
-     hand — that avoids direction-dependent bugs a hand-rolled
-     getBoundingClientRect()-based calculation is prone to.
-
-     It forces scroll-behavior to "auto" on <html> for the
-     instant this runs, so the site's CSS scroll-behavior:smooth
-     (see style.css) can't turn this into an animated scroll,
-     then restores it afterward so smooth-scrolling still works
-     everywhere else on the site.
-
-     Also keeps --header-offset in sync with the real header
-     height, since .info-box's scroll-margin-top is defined in
-     terms of that variable.
-     --------------------------------------------------------- */
+ //jump
 
   function getHeaderOffset() {
     var header = document.querySelector("header");
@@ -191,9 +140,7 @@
     );
   }
 
-  // Jumps to target using the browser's own layout math, forcing it
-  // to be a single instant move regardless of the site's CSS
-  // scroll-behavior.
+
   function jumpTo(target) {
     var htmlEl = document.documentElement;
     var prevScrollBehavior = htmlEl.style.scrollBehavior;
@@ -207,8 +154,7 @@
     });
   }
 
-  // Opens the target (if it's a closed <details>) and jumps to it
-  // once, right after the browser has laid out the newly-opened box.
+//open box
   function openAndJump(id) {
     var target = document.getElementById(id);
 
@@ -218,9 +164,7 @@
       target.open = true;
     }
 
-    // Wait one frame for the "open" attribute change to be laid out
-    // before jumping, so we measure/scroll against the expanded box,
-    // not its collapsed size.
+ 
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
         jumpTo(target);
@@ -228,9 +172,7 @@
     });
   }
 
-  // Intercept every in-page "#id" link (sidebar / TOC links) so we
-  // control the open + scroll sequence ourselves, instead of letting
-  // the browser do its own (premature) native jump.
+
   document.querySelectorAll('a[href^="#"]').forEach(function (link) {
     var id = link.getAttribute("href").slice(1);
 
@@ -243,9 +185,7 @@
     });
   });
 
-  // If the page was loaded directly with a hash in the URL (e.g. a
-  // bookmarked link or a link from another page), open and jump to
-  // that box on load too.
+
   if (window.location.hash) {
     var initialId = window.location.hash.slice(1);
     setTimeout(function () { openAndJump(initialId); }, 50);
