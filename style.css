@@ -145,7 +145,7 @@ backdrop-filter:blur(10px);
 
 margin:0 -40px;
 
-transition:background .2s;
+transition:transform .3s ease, background .2s;
 }
 
 .header-right{
@@ -264,6 +264,12 @@ nav a.active{
 nav li.has-dropdown{
 
     position:relative;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
 }
 
 nav li.has-dropdown > a{
@@ -271,42 +277,9 @@ nav li.has-dropdown > a{
     display:inline-flex;
 
     align-items:center;
-
-    gap:5px;
 }
 
-nav li.has-dropdown > a::after{
-
-    content:"";
-
-    width:6px;
-
-    height:6px;
-
-    border-right:1px solid currentColor;
-
-    border-bottom:1px solid currentColor;
-
-    transform:rotate(45deg) translateY(-2px);
-
-    opacity:.7;
-}
-
-nav li.has-dropdown::after{
-
-    content:"";
-
-    position:absolute;
-
-    top:100%;
-
-    left:0;
-
-    right:0;
-
-    height:14px;
-}
-
+/* Dropdown opens on CLICK only (.is-open set by nav-dropdown.js) */
 nav .dropdown{
 
     position:absolute;
@@ -348,8 +321,7 @@ nav .dropdown{
     z-index:60;
 }
 
-nav li.has-dropdown:hover .dropdown,
-nav li.has-dropdown:focus-within .dropdown{
+nav li.has-dropdown.is-open .dropdown{
 
     opacity:1;
 
@@ -392,93 +364,81 @@ nav .dropdown a.active{
 
 .dropdown-toggle{
 
-    display:none;
+    display:inline-flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    width:22px;
+
+    height:22px;
+
+    padding:0;
+
+    background:transparent;
+
+    border:1px solid var(--border-strong);
+
+    color:var(--text-muted);
+
+    cursor:pointer;
+
+    flex-shrink:0;
+
+    transition:transform .2s, background .2s, color .2s, border-color .2s;
+}
+
+.dropdown-toggle::after{
+
+    content:"";
+
+    width:6px;
+
+    height:6px;
+
+    border-right:1px solid currentColor;
+
+    border-bottom:1px solid currentColor;
+
+    transform:rotate(45deg) translateY(-2px);
+}
+
+.dropdown-toggle:hover{
+
+    color:var(--text);
+
+    border-color:var(--accent);
+}
+
+li.has-dropdown.is-open .dropdown-toggle{
+
+    transform:rotate(180deg);
+
+    background:var(--accent);
+
+    border-color:var(--accent);
+
+    color:#fff;
 }
 
 @media(max-width:768px){
 
-    nav li.has-dropdown:hover .dropdown{
+    /* header slides away when scrolling down, returns when scrolling up */
+    header.header-hidden{
 
-        opacity:0;
-
-        visibility:hidden;
-
-        pointer-events:none;
+        transform:translateY(-100%);
     }
 
     nav li.has-dropdown{
 
-        display:flex;
-
         flex-wrap:wrap;
 
-        align-items:center;
-
         justify-content:center;
-
-        gap:6px;
     }
 
-    nav li.has-dropdown::after{
-        content:none;
-    }
-
-    nav li.has-dropdown > a::after{
-        display:none;
-    }
-
-    .dropdown-toggle{
-
-        display:inline-flex;
-
-        align-items:center;
-
-        justify-content:center;
-
-        width:22px;
-
-        height:22px;
-
-        padding:0;
-
-        background:transparent;
-
-        border:1px solid var(--border-strong);
-
-        color:var(--text-muted);
-
-        cursor:pointer;
-
-        transition:transform .2s, background .2s, color .2s, border-color .2s;
-    }
-
-    .dropdown-toggle::after{
-
-        content:"";
-
-        width:6px;
-
-        height:6px;
-
-        border-right:1px solid currentColor;
-
-        border-bottom:1px solid currentColor;
-
-        transform:rotate(45deg) translateY(-2px);
-    }
-
-    li.has-dropdown.is-open .dropdown-toggle{
-
-        transform:rotate(180deg);
-
-        background:var(--accent);
-
-        border-color:var(--accent);
-
-        color:#fff;
-    }
-
-    nav .dropdown{
+    nav .dropdown,
+    nav li.has-dropdown.is-open .dropdown{
 
         position:static;
 
@@ -486,15 +446,15 @@ nav .dropdown a.active{
 
         width:100%;
 
+        min-width:0;
+
         max-height:0;
 
-        opacity:0;
+        margin:0;
 
-        visibility:hidden;
+        padding:0;
 
         overflow:hidden;
-
-        pointer-events:none;
 
         box-shadow:none;
 
@@ -502,28 +462,22 @@ nav .dropdown a.active{
 
         background:transparent;
 
-        margin-top:0;
-
-        padding:0 0 0 14px;
-
         align-items:center;
 
         transition:max-height .25s ease, opacity .2s ease, margin-top .25s ease;
     }
 
-    li.has-dropdown.is-open .dropdown{
+    nav li.has-dropdown.is-open .dropdown{
 
-        max-height:220px;
-
-        opacity:1;
-
-        visibility:visible;
-
-        pointer-events:auto;
+        max-height:320px;
 
         margin-top:10px;
     }
 
+    nav .dropdown a{
+
+        text-align:center;
+    }
 }
 
 .theme-toggle{
